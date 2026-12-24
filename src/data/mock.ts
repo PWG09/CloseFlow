@@ -6,6 +6,9 @@ import type {
   DashboardMetrics,
 } from '@/types/database';
 
+/** The demo's fixed "now". Sample dates and texts are written around it. */
+const DEMO_NOW = Date.parse('2025-10-07T12:00:00Z');
+
 export const MOCK_ORG = {
   id: 'org_demo_001',
   name: 'Premier Auto Detailing',
@@ -322,14 +325,18 @@ export const MOCK_OPPORTUNITIES: Opportunity[] = [
   },
 ];
 
+const open = MOCK_OPPORTUNITIES.filter((o) => o.status === 'open');
+const unclosed = MOCK_QUOTES.filter((q) => ['sent', 'viewed', 'pending'].includes(q.status));
+
+/** Worked out from the sample records above, so the totals always add up. */
 export const MOCK_METRICS: DashboardMetrics = {
   revenue_recovered: 2840,
-  revenue_at_risk: 8420,
-  leads_needing_attention: 3,
-  unclosed_quotes_count: 3,
-  unclosed_quotes_value: 3950,
-  reactivation_candidates: 2,
-  opportunities_open: 6,
+  revenue_at_risk: open.reduce((sum, o) => sum + o.estimated_value, 0),
+  leads_needing_attention: MOCK_LEADS.filter((l) => l.status === 'new').length,
+  unclosed_quotes_count: unclosed.length,
+  unclosed_quotes_value: unclosed.reduce((sum, q) => sum + q.total, 0),
+  reactivation_candidates: open.filter((o) => o.type === 'reactivation').length,
+  opportunities_open: open.length,
 };
 
 export function getCustomerName(id: string | null): string {
@@ -349,6 +356,5 @@ export function formatCurrency(value: number): string {
 
 export function daysSince(dateStr: string | null): number {
   if (!dateStr) return 0;
-  const diff = Date.now() - new Date(dateStr).getTime();
-  return Math.floor(diff / (1000 * 60 * 60 * 24));
+  return Math.max(0, Math.floor((DEMO_NOW - Date.parse(dateStr)) / 86_400_000));
 }
