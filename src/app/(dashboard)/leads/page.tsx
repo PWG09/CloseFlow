@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { MOCK_LEADS, formatCurrency, daysSince } from '@/data/mock';
 
 const STATUS_COLOR: Record<string, string> = {
@@ -54,9 +55,12 @@ export default function LeadsPage() {
                   : '—'}
               </p>
               {lead.status === 'new' && (
-                <button className="mt-2 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 transition">
+                <Link
+                  href="/opportunities"
+                  className="mt-2 inline-block rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 transition"
+                >
                   Respond
-                </button>
+                </Link>
               )}
             </div>
           </div>

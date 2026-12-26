@@ -70,9 +70,14 @@ CREATE POLICY "Members can view org members"
   ON organization_members FOR SELECT
   USING (organization_id IN (SELECT public.user_organization_ids()));
 
-CREATE POLICY "Owners and admins can manage members"
+CREATE POLICY "Owners can manage members"
   ON organization_members FOR ALL
-  USING (public.has_org_role(organization_id, ARRAY['owner', 'admin']));
+  USING (public.has_org_role(organization_id, ARRAY['owner']));
+
+-- Admins manage the team but can never create, change or remove an owner.
+CREATE POLICY "Admins can manage members except owners"
+  ON organization_members FOR ALL
+  USING (role <> 'owner' AND public.has_org_role(organization_id, ARRAY['admin']));
 
 -- ============================================================
 -- CUSTOMERS
@@ -252,4 +257,4 @@ CREATE POLICY "Org members can view audit logs"
 
 CREATE POLICY "Authenticated users can insert audit logs"
   ON audit_logs FOR INSERT
-  WITH CHECK (actor_id = auth.uid());
+  WITH CHECK (actor_id = auth.uid() AND organization_id IN (SELECT public.user_organization_ids()));

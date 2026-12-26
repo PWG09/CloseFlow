@@ -61,7 +61,8 @@ export default function HomePage() {
           </div>
 
           {/* Money metrics preview */}
-          <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <p className="mt-16 mb-3 text-sm text-slate-500">Example of what you&apos;ll see:</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               { label: "Revenue at risk", value: "$12,450", sub: "Inactive opportunities" },
               { label: "Unanswered leads", value: "17", sub: "Need follow-up" },

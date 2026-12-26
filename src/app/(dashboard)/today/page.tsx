@@ -3,9 +3,8 @@ import {
   MOCK_METRICS,
   MOCK_OPPORTUNITIES,
   formatCurrency,
-  getCustomerName,
-  daysSince,
 } from '@/data/mock';
+import { ScoreBadge } from '@/components/score-badge';
 
 export default function TodayPage() {
   const topOpps = [...MOCK_OPPORTUNITIES]
@@ -13,16 +12,11 @@ export default function TodayPage() {
     .sort((a, b) => b.recovery_score - a.recovery_score)
     .slice(0, 5);
 
-  const hour = new Date().getHours();
-  const greeting =
-    hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-
   return (
     <div className="max-w-5xl mx-auto space-y-8">
-      {/* Greeting */}
       <div>
         <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-          {greeting}.
+          Welcome back.
         </h1>
         <p className="mt-1 text-slate-600">
           You have{' '}
@@ -111,7 +105,7 @@ export default function TodayPage() {
                   </span>
                   <ScoreBadge score={opp.recovery_score} />
                   <Link
-                    href={`/opportunities`}
+                    href="/opportunities"
                     className="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 transition"
                   >
                     Review
@@ -180,21 +174,5 @@ function MetricCard({
       </p>
       <p className="mt-0.5 text-xs text-slate-400">{sub}</p>
     </div>
-  );
-}
-
-function ScoreBadge({ score }: { score: number }) {
-  const color =
-    score >= 85
-      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-      : score >= 70
-        ? 'bg-amber-50 text-amber-700 border-amber-200'
-        : 'bg-slate-50 text-slate-600 border-slate-200';
-  return (
-    <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${color}`}
-    >
-      Score {score}
-    </span>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   MOCK_OPPORTUNITIES,
   formatCurrency,
@@ -8,6 +8,7 @@ import {
   daysSince,
 } from '@/data/mock';
 import type { Opportunity } from '@/types/database';
+import { ScoreBadge } from '@/components/score-badge';
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -58,7 +59,7 @@ export default function OpportunitiesPage() {
         ))}
       </div>
 
-      <div className="grid lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* List */}
         <div className="lg:col-span-3 space-y-2">
           {filtered.map((opp) => (
@@ -100,6 +101,7 @@ export default function OpportunitiesPage() {
         <div className="lg:col-span-2">
           {selected ? (
             <OpportunityDetail
+              key={selected.id}
               opp={selected}
               onClose={() => setSelected(null)}
             />
@@ -121,11 +123,17 @@ function OpportunityDetail({
   opp: Opportunity;
   onClose: () => void;
 }) {
-  const [draft, setDraft] = useState(generateDraft(opp));
+  const [draft, setDraft] = useState(() => generateDraft(opp));
   const [sent, setSent] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+
+  // On phones the details open below the list, so bring them into view.
+  useEffect(() => {
+    panel.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, []);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm sticky top-6">
+    <div ref={panel} className="rounded-xl border border-slate-200 bg-white shadow-sm sticky top-6">
       <div className="p-5 border-b border-slate-100">
         <div className="flex items-start justify-between">
           <div>
@@ -140,6 +148,7 @@ function OpportunityDetail({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close details"
             className="text-slate-400 hover:text-slate-600 text-lg leading-none"
           >
             ×
@@ -219,22 +228,4 @@ function generateDraft(opp: Opportunity): string {
     return `Hey ${first}, it's been a while since we last worked together.\n\nIf you're looking to get your vehicle looking sharp again, we have availability this week. Happy to put together a quick estimate.\n\nJust reply and let me know.`;
   }
   return `Hey ${first}, just checking in on the estimate we sent over.\n\nIf you'd like to move forward, I can get you scheduled this week. If you have any questions about the estimate, just let me know.\n\nThanks!`;
-}
-
-function ScoreBadge({ score, large }: { score: number; large?: boolean }) {
-  const color =
-    score >= 85
-      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-      : score >= 70
-        ? 'bg-amber-50 text-amber-700 border-amber-200'
-        : 'bg-slate-50 text-slate-600 border-slate-200';
-  return (
-    <span
-      className={`inline-flex items-center rounded-full border font-medium ${color} ${
-        large ? 'px-2.5 py-1 text-sm' : 'px-2 py-0.5 text-xs mt-1'
-      }`}
-    >
-      AI Score {score}/100
-    </span>
-  );
 }
